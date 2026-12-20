@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Power Light Co., Ltd. — KPI Evaluation &amp; Management System</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #3730a3;
+      --primary-hover: #312e81;
+      --primary-soft: #eef2ff;
+      --sidebar-bg: #0f172a;
+      --sidebar-text: #cbd5e1;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --rose: #e11d48;
+      --rose-soft: #ffe4e6;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15,23,42,0.06), 0 4px 12px rgba(15,23,42,0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Myanmar", "Myanmar Text", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      font-size: 13.5px;
+    }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    .hidden { display: none !important; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+      transition: background 0.15s, opacity 0.15s, transform 0.05s;
+      white-space: nowrap; border: 1px solid transparent;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-rose { background: var(--rose); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { background: var(--surface-2); }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 7px; }
+
+    /* Inputs */
+    .input, .select, .textarea {
+      width: 100%; padding: 8px 11px; border-radius: 9px;
+      border: 1px solid #cbd5e1; background: #fff; color: var(--text);
+      font-size: 13px; outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(55,48,163,0.14);
+    }
+    .input:disabled, .select:disabled { background: #f1f5f9; color: #64748b; }
+    .label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .badge-emerald { background: var(--emerald-soft); color: #065f46; }
+    .badge-amber { background: var(--amber-soft); color: #92400e; }
+    .badge-rose { background: var(--rose-soft); color: #9f1239; }
+    .badge-blue { background: var(--blue-soft); color: #1e40af; }
+    .badge-indigo { background: var(--primary-soft); color: var(--primary); }
+    .badge-slate { background: #e2e8f0; color: #334155; }
+
+    /* Login Screen */
+    .login-wrap {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top right, #e0e7ff 0%, #f1f5f9 55%, #e2e8f0 100%);
+    }
+    .login-card {
+      width: 100%; max-width: 440px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 18px; padding: 30px;
+      box-shadow: 0 20px 50px rgba(15,23,42,0.12);
+    }
+    .logo-box {
+      width: 44px; height: 44px; border-radius: 11px;
+      background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; flex-shrink: 0; font-weight: 800; font-size: 16px;
+    }
+    .logo-box img { width: 100%; height: 100%; object-fit: cover; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .demo-chip {
+      padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+      background: var(--surface-2); border: 1px solid var(--border); color: #334155;
+      transition: all 0.15s;
+    }
+    .demo-chip:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+
+    /* App Shell */
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 248px; background: var(--sidebar-bg); color: var(--sidebar-text);
+      display: flex; flex-direction: column; flex-shrink: 0;
+      border-right: 1px solid #1e293b;
+    }
+    .sidebar-brand {
+      padding: 16px; display: flex; align-items: center; gap: 10px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .sidebar-brand-title { font-size: 13.5px; font-weight: 700; color: #fff; line-height: 1.25; }
+    .sidebar-brand-sub { font-size: 11px; color: #94a3b8; }
+    .sidebar-nav { padding: 12px 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav-item {
+      width: 100%; text-align: left; padding: 10px 12px; border-radius: 9px;
+      font-size: 13px; font-weight: 600; color: var(--sidebar-text);
+      display: flex; align-items: center; gap: 10px; transition: background 0.15s, color 0.15s;
+    }
+    .nav-item:hover { background: #1e293b; color: #fff; }
+    .nav-item.active { background: var(--primary); color: #fff; }
+    .sidebar-foot {
+      padding: 12px 14px; border-top: 1px solid #1e293b;
+      font-size: 11px; color: #94a3b8;
+    }
+
+    .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 10px 20px; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; position: sticky; top: 0; z-index: 20;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .page-title { font-size: 16px; font-weight: 800; color: var(--text); }
+    .mobile-menu-btn {
+      display: none; padding: 6px 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: #fff; font-weight: 700;
+    }
+    .content { padding: 20px; max-width: 1380px; width: 100%; margin: 0 auto; }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .grid { display: grid; gap: 14px; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 15px 16px; box-shadow: var(--shadow);
+    }
+    .stat-label { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+    .stat-value { font-size: 22px; font-weight: 800; color: var(--text); margin-top: 4px; }
+    .stat-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+    /* Bar Chart */
+    .bar-row { margin-bottom: 11px; }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
+    .bar-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--primary); transition: width 0.25s; }
+    .bar-fill.emerald { background: var(--emerald); }
+    .bar-fill.blue { background: var(--blue); }
+    .bar-fill.rose { background: var(--rose); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { background: var(--surface-2); color: #475569; font-weight: 700; font-size: 11.5px; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+
+    /* Subtabs */
+    .subtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .subtab {
+      padding: 7px 13px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+      background: #e2e8f0; color: #334155; transition: all 0.15s;
+    }
+    .subtab:hover { background: #cbd5e1; }
+    .subtab.active { background: var(--primary); color: #fff; }
+
+    /* Alerts */
+    .alert {
+      padding: 10px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 14px;
+    }
+    .alert-amber { background: var(--amber-soft); color: #92400e; border: 1px solid #fcd34d; }
+    .alert-rose { background: var(--rose-soft); color: #9f1239; border: 1px solid #fda4af; }
+    .alert-indigo { background: var(--primary-soft); color: var(--primary); border: 1px solid #c7d2fe; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 60;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      background: #fff; border-radius: 14px; width: 100%; max-width: 860px;
+      max-height: 90vh; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+    }
+    .modal-head {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 800; font-size: 15px; color: var(--text);
+    }
+    .modal-body { padding: 16px 18px; overflow-y: auto; }
+    .modal-foot {
+      padding: 12px 18px; border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: 8px; background: var(--surface-2);
+    }
+
+    /* Toast */
+    .toast-box {
+      position: fixed; bottom: 18px; right: 18px; z-index: 80;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .toast {
+      background: #0f172a; color: #fff; padding: 10px 15px; border-radius: 10px;
+      font-size: 12.5px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    .toast.success { background: var(--emerald); }
+    .toast.error { background: var(--rose); }
+    .toast.warn { background: var(--amber); }
+
+    /* Print Header */
+    .print-only { display: none; }
+
+    /* Utilities */
+    .flex { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .between { justify-content: space-between; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-3 { margin-bottom: 12px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .small { font-size: 11.5px; color: var(--muted); }
+    .fw-700 { font-weight: 700; }
+
+    /* Mobile Sidebar */
+    @media (max-width: 900px) {
+      .sidebar {
+        position: fixed; left: 0; top: 0; bottom: 0; z-index: 50;
+        transform: translateX(-100%); transition: transform 0.2s ease;
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu-btn { display: inline-flex; }
+      .sidebar-backdrop {
+        position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 40;
+      }
+    }
+
+    @media print {
+      .no-print, .sidebar, .topbar, .subtabs, .toast-box { display: none !important; }
+      .print-only { display: block !important; }
+      body { background: #fff; font-size: 12px; }
+      .content { max-width: 100%; padding: 0; }
+      .card, .stat-card { box-shadow: none; border-color: #cbd5e1; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="login-wrap">
+    <div class="login-card">
+      <div class="flex mb-3" style="flex-wrap:nowrap;">
+        <div id="login-logo" class="logo-box"></div>
+        <div>
+          <h1 style="font-size:17px;font-weight:800;color:var(--text);line-height:1.25;">Power Light Co., Ltd.</h1>
+          <div class="muted">KPI Evaluation &amp; Management System</div>
+        </div>
+      </div>
+
+      <div id="login-error" class="alert alert-rose hidden"></div>
+
+      <form onsubmit="handleLogin(event)">
+        <div class="mb-2">
+          <label class="label">Username (အကောင့်အမည်)</label>
+          <input id="login-username" class="input" type="text" placeholder="e.g. admin" required autocomplete="username" />
+        </div>
+        <div class="mb-3">
+          <label class="label">Password (စကားဝှက်)</label>
+          <input id="login-password" class="input" type="password" placeholder="••••••" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;font-size:13.5px;">Sign In (ဝင်ရောက်မည်)</button>
+      </form>
+
+      <div class="mt-3" style="padding-top:14px;border-top:1px solid var(--border);">
+        <div class="small fw-700">Quick-Fill Demo Accounts (စမ်းသပ်အကောင့်များ)</div>
+        <div class="chip-row">
+          <button type="button" class="demo-chip" onclick="fillDemo('admin','admin123')">Admin (admin)</button>
+          <button type="button" class="demo-chip" onclick="fillDemo('hod','123456')">HOD (hod)</button>
+          <button type="button" class="demo-chip" onclick="fillDemo('account','123456')">Account (account)</button>
+          <button type="button" class="demo-chip" onclick="fillDemo('md','123456')">MD / COO (md)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div id="app-view" class="app-shell hidden">
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden" onclick="toggleSidebar(false)"></div>
+
+    <aside id="sidebar" class="sidebar no-print">
+      <div class="sidebar-brand">
+        <div id="sidebar-logo" class="logo-box" style="width:36px;height:36px;font-size:13px;"></div>
+        <div style="min-width:0;">
+          <div class="sidebar-brand-title">Power Light Co., Ltd.</div>
+          <div class="sidebar-brand-sub">Dept &amp; Comparison Ed.</div>
+        </div>
+      </div>
+      <nav id="sidebar-nav" class="sidebar-nav"></nav>
+      <div class="sidebar-foot">
+        <div>Long-Term v3.0</div>
+        <div id="storage-mode-label" style="margin-top:2px;color:#64748b;">Storage: localStorage</div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar no-print">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" onclick="toggleSidebar(true)">&#9776;</button>
+          <div id="topbar-title" class="page-title">Dashboard</div>
+        </div>
+        <div class="topbar-right">
+          <div id="topbar-period-control" class="flex"></div>
+          <span id="save-badge" class="badge badge-emerald">Saved</span>
+          <span id="user-badge" class="badge badge-slate"></span>
+          <button type="button" class="btn btn-sm btn-outline" onclick="handleLogout()">Logout</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <div id="view-dashboard" class="hidden"></div>
+        <div id="view-scoring" class="hidden"></div>
+        <div id="view-history" class="hidden"></div>
+        <div id="view-audit" class="hidden"></div>
+        <div id="view-admin" class="hidden"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="modal-title">Modal</span>
+        <button type="button" onclick="closeModal()" style="font-size:20px;color:#64748b;padding:0 6px;">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-foot" class="modal-foot"></div>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div id="toast-box" class="toast-box"></div>
+
+  <script>
+    // =========================================================================
+    // 1. SAFE STORAGE, SYNCHRONOUS HASH & UTILITIES (ZERO EXTERNAL DEPS)
+    // =========================================================================
+    const STORAGE_KEY = 'powerlight_kpi_longterm_v3';
+    let memoryFallback = null;
+    let usingMemoryOnly = false;
+    let state = null;
+    let currentUser = null;
+    let activeTab = 'dashboard';
+    let adminSubTab = 'periods';
+    let dashDeptFilter = 'ALL';
+    let dashSearch = '';
+    let dashSort = 'score_desc';
+    let histPeriodA = 'Sep 2026';
+    let histPeriodB = 'Oct 2026';
+    let histDeptFilter = 'ALL';
+    let auditSearch = '';
+    let selectedCritPeriod = '';
+    let selectedCritEmpId = '';
+
+    const DEFAULT_LOGO_SVG =
+      '<svg viewBox="0 0 40 40" width="26" height="26" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M22 4L9 23h10l-1 13 13-19H21l1-13z" fill="#fbbf24" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+
+    function safeGetStorage(key) {
+      try {
+        const val = window.localStorage.getItem(key);
+        usingMemoryOnly = false;
+        return val;
+      } catch (e) {
+        usingMemoryOnly = true;
+        return memoryFallback;
+      }
+    }
+
+    function safeSetStorage(key, value) {
+      memoryFallback = value;
+      try {
+        window.localStorage.setItem(key, value);
+        usingMemoryOnly = false;
+        return true;
+      } catch (e) {
+        usingMemoryOnly = true;
+        return false;
+      }
+    }
+
+    function hashPassword(str) {
+      const s = 'PL_KPI_LONGTERM_SALT::' + String(str || '');
+      let h1 = 0xdeadbeef ^ s.length, h2 = 0x41c6ce57 ^ s.length;
+      for (let i = 0; i < s.length; i++) {
+        const ch = s.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+    }
+
+    function uid(prefix) { return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6); }
+    function esc(v) { return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function fmtMMK(n) { return Math.round(Number(n) || 0).toLocaleString('en-US') + ' MMK'; }
+    function nowStr() { return new Date().toLocaleString('en-GB', { hour12: false }); }
+    function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+    function showToast(msg, type) {
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      el.className = 'toast ' + (type || '');
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2800);
+    }
+
+    function setSaveStatus(status) {
+      const b = document.getElementById('save-badge');
+      const m = document.getElementById('storage-mode-label');
+      if (m) m.textContent = usingMemoryOnly ? 'Storage: Memory Only' : 'Storage: localStorage';
+      if (!b) return;
+      if (usingMemoryOnly) {
+        b.className = 'badge badge-amber'; b.textContent = 'Memory Only';
+      } else if (status === 'saving') {
+        b.className = 'badge badge-blue'; b.textContent = 'Saving...';
+      } else if (status === 'unsaved') {
+        b.className = 'badge badge-amber'; b.textContent = 'Unsaved';
+      } else {
+        b.className = 'badge badge-emerald'; b.textContent = 'Saved';
+      }
+    }
+
+    function toggleSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (open) { sb.classList.add('open'); bd.classList.remove('hidden'); }
+      else { sb.classList.remove('open'); bd.classList.add('hidden'); }
+    }
+
+    // =========================================================================
+    // 2. DEFAULT SEED DATA (7 DEPARTMENTS, SEP 2026 LOCKED + OCT 2026 ACTIVE)
+    // =========================================================================
+    function createDefaultState() {
+      const departments = [
+        { id: 'd_light', name: 'Lighting Technical' },
+        { id: 'd_sales', name: 'Project Sales' },
+        { id: 'd_acc', name: 'Account' },
+        { id: 'd_fin', name: 'Finance' },
+        { id: 'd_wh', name: 'Warehouse' },
+        { id: 'd_solar', name: 'Solar Technical' },
+        { id: 'd_hr', name: 'HR & Admin' }
+      ];
+
+      const accounts = [
+        { id: 'a_admin', username: 'admin', passwordHash: hashPassword('admin123'), displayName: 'Admin / HR Manager', role: 'ADMIN', evaluatorId: null, active: true },
+        { id: 'a_hod', username: 'hod', passwordHash: hashPassword('123456'), displayName: 'HOD / Manager', role: 'EVALUATOR', evaluatorId: 'ev_hod', active: true },
+        { id: 'a_acc', username: 'account', passwordHash: hashPassword('123456'), displayName: 'Account / CA', role: 'EVALUATOR', evaluatorId: 'ev_acc', active: true },
+        { id: 'a_md', username: 'md', passwordHash: hashPassword('123456'), displayName: 'MD / COO', role: 'EVALUATOR', evaluatorId: 'ev_md', active: true }
+      ];
+
+      const employees = [
+        { id: 'e1', name: 'Aung Kyaw Moe', position: 'Senior Lighting Engineer', departmentId: 'd_light', bonus100: 480000 },
+        { id: 'e2', name: 'Kyaw Zin Htet', position: 'Lighting Technician', departmentId: 'd_light', bonus100: 360000 },
+        { id: 'e3', name: 'Su Myat Noe', position: 'Project Sales Executive', departmentId: 'd_sales', bonus100: 520000 },
+        { id: 'e4', name: 'Phyo Wai Yan', position: 'Sales Coordinator', departmentId: 'd_sales', bonus100: 380000 },
+        { id: 'e5', name: 'Ei Thinzar', position: 'Senior Accountant', departmentId: 'd_acc', bonus100: 450000 },
+        { id: 'e6', name: 'Zin Mar Lwin', position: 'Finance Officer', departmentId: 'd_fin', bonus100: 430000 },
+        { id: 'e7', name: 'Htet Aung Lin', position: 'Warehouse Supervisor', departmentId: 'd_wh', bonus100: 390000 },
+        { id: 'e8', name: 'May Thu Aung', position: 'Solar Design Engineer', departmentId: 'd_solar', bonus100: 500000 },
+        { id: 'e9', name: 'Nandar Win', position: 'HR & Admin Officer', departmentId: 'd_hr', bonus100: 400000 }
+      ];
+
+      const periods = ['Sep 2026', 'Oct 2026'];
+      const activePeriod = 'Oct 2026';
+      const lockedPeriods = ['Sep 2026'];
+
+      const criteriaByPeriod = { 'Sep 2026': {}, 'Oct 2026': {} };
+      employees.forEach(emp => {
+        const sepItems = [
+          { id: emp.id + '_sep_1', title: 'Job Execution & Quality (လုပ်ငန်းပြီးစီးမှုနှင့် အရည်အသွေး)', maxMark: 40, weights: { ev_hod: 50, ev_acc: 20, ev_md: 30 } },
+          { id: emp.id + '_sep_2', title: 'Target & Deadline Achievement (ရည်မှန်းချက် ပြည့်မီမှု)', maxMark: 40, weights: { ev_hod: 40, ev_acc: 30, ev_md: 30 } },
+          { id: emp.id + '_sep_3', title: 'Reporting & Discipline (စည်းကမ်းနှင့် အစီရင်ခံစာ)', maxMark: 20, weights: { ev_hod: 60, ev_acc: 40, ev_md: 0 } }
+        ];
+        criteriaByPeriod['Sep 2026'][emp.id] = sepItems;
+        criteriaByPeriod['Oct 2026'][emp.id] = sepItems.map((it, i) => ({
+          id: emp.id + '_oct_' + (i + 1),
+          title: it.title,
+          maxMark: it.maxMark,
+          weights: clone(it.weights)
+        }));
+      });
+
+      const sepScores = {
+        e1: [[34,33,35],[33,32,34],[17,16,null]],
+        e2: [[26,25,27],[25,24,26],[14,13,null]],
+        e3: [[36,34,37],[35,33,36],[17,17,null]],
+        e4: [[30,29,31],[29,28,30],[15,15,null]],
+        e5: [[35,37,35],[34,36,35],[18,18,null]],
+        e6: [[32,33,32],[31,32,31],[16,16,null]],
+        e7: [[27,26,28],[26,25,27],[14,14,null]],
+        e8: [[37,36,38],[36,35,37],[18,17,null]],
+        e9: [[31,30,32],[30,29,31],[16,15,null]]
+      };
+      const octScores = {
+        e1: [[37,36,38],[36,35,37],[18,18,null]],
+        e2: [[29,28,30],[28,27,29],[15,15,null]],
+        e3: [[38,37,39],[38,36,38],[19,18,null]],
+        e4: [[33,32,34],[32,31,33],[16,16,null]],
+        e5: [[36,38,37],[35,37,36],[18,19,null]],
+        e6: [[34,35,34],[33,34,33],[17,17,null]],
+        e7: [[25,24,26],[24,23,25],[13,13,null]],
+        e8: [[39,38,39],[39,37,39],[19,19,null]],
+        e9: [[33,32,34],[32,31,33],[17,16,null]]
+      };
+
+      const ts = nowStr();
+      const scoresByPeriod = { 'Sep 2026': {}, 'Oct 2026': {} };
+      employees.forEach(emp => {
+        [['Sep 2026', '_sep_', sepScores[emp.id]], ['Oct 2026', '_oct_', octScores[emp.id]]].forEach(([p, tag, vals]) => {
+          scoresByPeriod[p][emp.id] = {};
+          const items = criteriaByPeriod[p][emp.id];
+          items.forEach((c, idx) => {
+            scoresByPeriod[p][emp.id][c.id] = {
+              ev_hod: { score: vals[idx][0], remark: 'Evaluated on time', updatedAt: ts },
+              ev_acc: { score: vals[idx][1], remark: 'Verified', updatedAt: ts }
+            };
+            if (vals[idx][2] !== null) {
+              scoresByPeriod[p][emp.id][c.id].ev_md = { score: vals[idx][2], remark: 'Approved', updatedAt: ts };
+            }
+          });
+        });
+      });
+
+      return {
+        companyName: 'Power Light Co., Ltd.',
+        companyLogo: '',
+        periods,
+        activePeriod,
+        lockedPeriods,
+        departments,
+        employees,
+        accounts,
+        criteriaByPeriod,
+        scoresByPeriod,
+        auditLog: [
+          { id: uid('aud'), timestamp: ts, username: 'system', action: 'INIT', details: 'Loaded 7 departments, 9 employees, Sep 2026 (Locked) & Oct 2026 (Active)' }
+        ]
+      };
+    }
+
+    function loadState() {
+      const raw = safeGetStorage(STORAGE_KEY);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.accounts) && parsed.criteriaByPeriod && parsed.scoresByPeriod) return parsed;
+        } catch (e) {}
+      }
+      const def = createDefaultState();
+      safeSetStorage(STORAGE_KEY, JSON.stringify(def));
+      return def;
+    }
+
+    function persistState(auditAction, auditDetails) {
+      setSaveStatus('saving');
+      if (auditAction) {
+        state.auditLog.unshift({
+          id: uid('aud'),
+          timestamp: nowStr(),
+          username: currentUser ? currentUser.username : 'system',
+          action: auditAction,
+          details: auditDetails || ''
+        });
+        if (state.auditLog.length > 600) state.auditLog.length = 600;
+      }
+      safeSetStorage(STORAGE_KEY, JSON.stringify(state));
+      setTimeout(() => setSaveStatus('saved'), 120);
+    }
+
+    // =========================================================================
+    // 3. CALCULATION ENGINE
+    // =========================================================================
+    function getDeptName(deptId) {
+      const d = state.departments.find(x => x.id === deptId);
+      return d ? d.name : 'Unassigned';
+    }
+    function getEvaluators() { return state.accounts.filter(a => a.role === 'EVALUATOR' && a.evaluatorId); }
+    function getEvaluatorLabel(evalId) {
+      const acc = state.accounts.find(a => a.evaluatorId === evalId);
+      return acc ? acc.displayName : evalId;
+    }
+    function isPeriodLocked(period) { return (state.lockedPeriods || []).includes(period); }
+
+    function getEmpCriteria(period, empId) {
+      if (!state.criteriaByPeriod[period]) state.criteriaByPeriod[period] = {};
+      if (!state.criteriaByPeriod[period][empId]) state.criteriaByPeriod[period][empId] = [];
+      return state.criteriaByPeriod[period][empId];
+    }
+    function getScoreEntry(period, empId, kpiId, evalId) {
+      return state.scoresByPeriod?.[period]?.[empId]?.[kpiId]?.[evalId] || null;
+    }
+    function setScoreEntry(period, empId, kpiId, evalId, score, remark) {
+      if (!state.scoresByPeriod[period]) state.scoresByPeriod[period] = {};
+      if (!state.scoresByPeriod[period][empId]) state.scoresByPeriod[period][empId] = {};
+      if (!state.scoresByPeriod[period][empId][kpiId]) state.scoresByPeriod[period][empId][kpiId] = {};
+      state.scoresByPeriod[period][empId][kpiId][evalId] = { score, remark, updatedAt: nowStr() };
+    }
+
+    function calcEmployeeForPeriod(period, emp) {
+      const crits = getEmpCriteria(period, emp.id);
+      let totalMax = 0, totalEarned = 0, hasAnyScore = false;
+      const breakdown = crits.map(c => {
+        const maxM = Number(c.maxMark) || 0;
+        totalMax += maxM;
+        let critEarned = 0;
+        const evalDetails = [];
+        const weights = c.weights || {};
+        Object.keys(weights).forEach(evId => {
+          const w = Number(weights[evId]) || 0;
+          if (w <= 0) return;
+          const entry = getScoreEntry(period, emp.id, c.id, evId);
+          const sc = (entry && entry.score !== '' && entry.score !== null && entry.score !== undefined) ? Number(entry.score) : null;
+          if (sc !== null) hasAnyScore = true;
+          const weighted = sc !== null ? (sc * w / 100) : 0;
+          critEarned += weighted;
+          evalDetails.push({
+            evaluatorId: evId, label: getEvaluatorLabel(evId),
+            weight: w, score: sc, weighted, remark: entry ? (entry.remark || '') : ''
+          });
+        });
+        totalEarned += critEarned;
+        return { kpiId: c.id, title: c.title, maxMark: maxM, earned: critEarned, evalDetails };
+      });
+      const finalPct = totalMax > 0 ? Math.min(100, (totalEarned / totalMax) * 100) : 0;
+      const bonus100 = Number(emp.bonus100) || 0;
+      const earnedBonus = (bonus100 * finalPct) / 100;
+      return { emp, totalMax, totalEarned, finalPct, bonus100, earnedBonus, hasAnyScore, breakdown };
+    }
+
+    function computeRankedForPeriod(period, deptFilter) {
+      const list = deptFilter && deptFilter !== 'ALL'
+        ? state.employees.filter(e => e.departmentId === deptFilter)
+        : state.employees;
+      const rows = list.map(emp => calcEmployeeForPeriod(period, emp));
+      rows.sort((a, b) => b.finalPct - a.finalPct);
+      const n = rows.length;
+      const topCut = Math.ceil(n * 0.3);
+      const coreCut = Math.ceil(n * 0.8);
+      rows.forEach((r, idx) => {
+        if (idx < topCut) r.tier = 'Top 30%';
+        else if (idx < coreCut) r.tier = 'Core 50%';
+        else r.tier = 'Bottom 20%';
+      });
+      return rows;
+    }
+
+    // =========================================================================
+    // 4. BRANDING, AUTH & NAVIGATION
+    // =========================================================================
+    function applyLogo() {
+      const html = state.companyLogo ? `<img src="${state.companyLogo}" alt="Logo" />` : DEFAULT_LOGO_SVG;
+      ['login-logo', 'sidebar-logo'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+      });
+    }
+    function fillDemo(u, p) {
+      document.getElementById('login-username').value = u;
+      document.getElementById('login-password').value = p;
+    }
+    function handleLogin(e) {
+      e.preventDefault();
+      const err = document.getElementById('login-error');
+      err.classList.add('hidden');
+      const username = document.getElementById('login-username').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+      const acc = state.accounts.find(a => a.username.toLowerCase() === username && a.passwordHash === hashPassword(password));
+      if (!acc) { err.textContent = 'Username သို့မဟုတ် Password မှားယွင်းနေပါသည်။'; err.classList.remove('hidden'); return; }
+      if (!acc.active) { err.textContent = 'ဤအကောင့်ကို Admin ဘက်မှ ပိတ်ထားပါသည်။'; err.classList.remove('hidden'); return; }
+      currentUser = acc;
+      document.getElementById('login-password').value = '';
+      persistState('LOGIN', `${acc.displayName} (${acc.role}) signed in`);
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+      activeTab = acc.role === 'ADMIN' ? 'dashboard' : 'scoring';
+      renderApp();
+    }
+    function handleLogout() {
+      if (currentUser) persistState('LOGOUT', `${currentUser.displayName} signed out`);
+      currentUser = null;
+      toggleSidebar(false);
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+    }
+
+    function renderChrome() {
+      applyLogo();
+      const isAdmin = currentUser.role === 'ADMIN';
+      const navItems = isAdmin
+        ? [
+            { id: 'dashboard', label: 'Dashboard & Reports' },
+            { id: 'scoring', label: 'Evaluator Scoring' },
+            { id: 'history', label: 'History & Comparison' },
+            { id: 'audit', label: 'Audit Log' },
+            { id: 'admin', label: 'Admin Settings' }
+          ]
+        : [{ id: 'scoring', label: 'Evaluator Scoring' }];
+      document.getElementById('sidebar-nav').innerHTML = navItems.map(it =>
+        `<button type="button" class="nav-item ${activeTab===it.id?'active':''}" onclick="switchTab('${it.id}')">${it.label}</button>`
+      ).join('');
+      const titles = {
+        dashboard: 'Dashboard & Monthly Reports',
+        scoring: 'Evaluator Scoring',
+        history: 'Monthly History & Comparison',
+        audit: 'Audit Log (လုပ်ဆောင်မှု မှတ်တမ်း)',
+        admin: 'Admin Settings'
+      };
+      document.getElementById('topbar-title').textContent = titles[activeTab] || 'KPI System';
+
+      const locked = isPeriodLocked(state.activePeriod);
+      const pc = document.getElementById('topbar-period-control');
+      if (isAdmin) {
+        pc.innerHTML = `
+          <span class="small fw-700">Active Month:</span>
+          <select class="select" style="width:140px;padding:5px 8px;font-size:12px;" onchange="changeActivePeriod(this.value)">
+            ${state.periods.map(p => `<option value="${esc(p)}" ${state.activePeriod===p?'selected':''}>${esc(p)}${isPeriodLocked(p)?' 🔒':''}</option>`).join('')}
+          </select>`;
+      } else {
+        pc.innerHTML = `<span class="badge ${locked?'badge-rose':'badge-indigo'}">Period: ${esc(state.activePeriod)} ${locked?'(Locked)':''}</span>`;
+      }
+      document.getElementById('user-badge').textContent = currentUser.displayName;
+      setSaveStatus('saved');
+    }
+
+    function changeActivePeriod(p) {
+      if (currentUser.role !== 'ADMIN') return;
+      state.activePeriod = p;
+      persistState('PERIOD_SWITCH', `Active period switched to ${p}`);
+      showToast(`Active Period ကို ${p} သို့ ပြောင်းပြီးပါပြီ`, 'success');
+      renderApp();
+    }
+    function switchTab(tab) {
+      if (currentUser.role !== 'ADMIN' && tab !== 'scoring') return;
+      activeTab = tab;
+      toggleSidebar(false);
+      renderApp();
+    }
+    function renderApp() {
+      renderChrome();
+      ['dashboard', 'scoring', 'history', 'audit', 'admin'].forEach(v => document.getElementById('view-' + v).classList.add('hidden'));
+      document.getElementById('view-' + activeTab).classList.remove('hidden');
+      if (activeTab === 'dashboard') renderDashboard();
+      if (activeTab === 'scoring') renderScoring();
+      if (activeTab === 'history') renderHistory();
+      if (activeTab === 'audit') renderAudit();
+      if (activeTab === 'admin') renderAdmin();
+    }
+
+    // =========================================================================
+    // 5. DASHBOARD (SCALABLE DEPT FILTER + COMPARISON TABLE + REPORTS)
+    // =========================================================================
+    function renderDashboard() {
+      const period = state.activePeriod;
+      const locked = isPeriodLocked(period);
+      const allRanked = computeRankedForPeriod(period, 'ALL');
+      const scoped = computeRankedForPeriod(period, dashDeptFilter);
+
+      let displayRows = scoped.filter(r => {
+        if (!dashSearch) return true;
+        const q = dashSearch.toLowerCase();
+        return r.emp.name.toLowerCase().includes(q) || r.emp.position.toLowerCase().includes(q);
+      });
+      if (dashSort === 'score_desc') displayRows.sort((a, b) => b.finalPct - a.finalPct);
+      else if (dashSort === 'score_asc') displayRows.sort((a, b) => a.finalPct - b.finalPct);
+      else if (dashSort === 'payout_desc') displayRows.sort((a, b) => b.earnedBonus - a.earnedBonus);
+      else if (dashSort === 'name_asc') displayRows.sort((a, b) => a.emp.name.localeCompare(b.emp.name));
+
+      const evalCnt = scoped.filter(r => r.hasAnyScore).length;
+      const evalPct = scoped.length ? Math.round((evalCnt / scoped.length) * 100) : 0;
+      const avgPct = scoped.length ? scoped.reduce((s, r) => s + r.finalPct, 0) / scoped.length : 0;
+      const totalEarned = scoped.reduce((s, r) => s + r.earnedBonus, 0);
+      const totalPool = scoped.reduce((s, r) => s + r.bonus100, 0);
+
+      const topCnt = scoped.filter(r => r.tier === 'Top 30%').length;
+      const coreCnt = scoped.filter(r => r.tier === 'Core 50%').length;
+      const botCnt = scoped.filter(r => r.tier === 'Bottom 20%').length;
+      const n = Math.max(1, scoped.length);
+
+      // Department-by-department comparison across company
+      const deptStats = state.departments.map(d => {
+        const list = allRanked.filter(r => r.emp.departmentId === d.id);
+        const avg = list.length ? list.reduce((s, r) => s + r.finalPct, 0) / list.length : 0;
+        const ev = list.filter(r => r.hasAnyScore).length;
+        return {
+          id: d.id, name: d.name, headcount: list.length, evaluated: ev, avg,
+          top: list.filter(r => r.tier === 'Top 30%').length,
+          core: list.filter(r => r.tier === 'Core 50%').length,
+          bot: list.filter(r => r.tier === 'Bottom 20%').length,
+          pool: list.reduce((s, r) => s + r.bonus100, 0),
+          earned: list.reduce((s, r) => s + r.earnedBonus, 0)
+        };
+      }).sort((a, b) => b.avg - a.avg);
+
+      const deptLabel = dashDeptFilter === 'ALL' ? 'All Departments' : getDeptName(dashDeptFilter);
+
+      document.getElementById('view-dashboard').innerHTML = `
+        <div class="print-only mb-3" style="border-bottom:2px solid #0f172a;padding-bottom:10px;">
+          <div class="flex between">
+            <div class="flex">
+              <div class="logo-box" style="width:40px;height:40px;">${state.companyLogo ? `<img src="${state.companyLogo}" alt="Logo" />` : DEFAULT_LOGO_SVG}</div>
+              <div>
+                <div style="font-size:16px;font-weight:800;">${esc(state.companyName)}</div>
+                <div class="small">Monthly KPI Performance &amp; Payout Report</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="fw-700">${esc(period)}</div>
+              <div class="small">${esc(deptLabel)} • Printed ${nowStr()}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card flex between no-print">
+          <div class="flex">
+            <strong style="font-size:14.5px;">${esc(period)}</strong>
+            <span class="badge ${locked?'badge-rose':'badge-emerald'}">${locked?'Locked':'Open'}</span>
+            <select class="select" style="width:200px;" onchange="dashDeptFilter=this.value;renderDashboard();">
+              <option value="ALL">All Departments (ဌာနအားလုံး)</option>
+              ${state.departments.map(d => `<option value="${d.id}" ${dashDeptFilter===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="flex">
+            <button type="button" class="btn btn-emerald" onclick="exportPeriodCSV('${esc(period)}','${dashDeptFilter}')">Export CSV</button>
+            <button type="button" class="btn btn-primary" onclick="window.print()">Print Monthly Report</button>
+          </div>
+        </div>
+
+        <div class="grid grid-4 mb-3">
+          <div class="stat-card">
+            <div class="stat-label">Employees (${esc(deptLabel)})</div>
+            <div class="stat-value">${scoped.length}</div>
+            <div class="stat-sub">${dashDeptFilter==='ALL'?state.departments.length+' Departments':'Department view'}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Evaluated (အမှတ်ပေးပြီး)</div>
+            <div class="stat-value">${evalPct}%</div>
+            <div class="stat-sub">${evalCnt} of ${scoped.length} evaluated</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Average Score %</div>
+            <div class="stat-value">${avgPct.toFixed(1)}%</div>
+            <div class="stat-sub">Weighted average</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Earned Payout (MMK)</div>
+            <div class="stat-value" style="font-size:18px;color:var(--emerald);">${fmtMMK(totalEarned)}</div>
+            <div class="stat-sub">Pool: ${fmtMMK(totalPool)}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-2 mb-3">
+          <div class="card">
+            <div class="fw-700 mb-3">Department Average Bar Chart (${esc(period)})</div>
+            ${deptStats.map(d => `
+              <div class="bar-row">
+                <div class="bar-head"><span>${esc(d.name)} (${d.headcount})</span><span>${d.avg.toFixed(1)}%</span></div>
+                <div class="bar-track"><div class="bar-fill ${d.id===dashDeptFilter?'emerald':''}" style="width:${Math.min(100,d.avg).toFixed(1)}%"></div></div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="card">
+            <div class="fw-700 mb-3">30% / 50% / 20% Classification (${esc(deptLabel)})</div>
+            <div class="bar-row">
+              <div class="bar-head"><span><span class="badge badge-emerald">Top 30%</span> High Performers</span><span>${topCnt} (${Math.round(topCnt/n*100)}%)</span></div>
+              <div class="bar-track"><div class="bar-fill emerald" style="width:${(topCnt/n*100).toFixed(1)}%"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-head"><span><span class="badge badge-blue">Core 50%</span> Solid Performers</span><span>${coreCnt} (${Math.round(coreCnt/n*100)}%)</span></div>
+              <div class="bar-track"><div class="bar-fill blue" style="width:${(coreCnt/n*100).toFixed(1)}%"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-head"><span><span class="badge badge-rose">Bottom 20%</span> Needs Coaching</span><span>${botCnt} (${Math.round(botCnt/n*100)}%)</span></div>
+              <div class="bar-track"><div class="bar-fill rose" style="width:${(botCnt/n*100).toFixed(1)}%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="fw-700 mb-3">Department Performance Comparison Table (${esc(period)})</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Department</th>
+                  <th class="text-center">Headcount</th>
+                  <th class="text-center">Evaluated</th>
+                  <th class="text-center">Avg Score %</th>
+                  <th class="text-center">Top / Core / Bottom</th>
+                  <th class="text-right">100% Pool (MMK)</th>
+                  <th class="text-right">Earned Payout (MMK)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${deptStats.map(d => `
+                  <tr style="cursor:pointer;" onclick="dashDeptFilter='${d.id}';renderDashboard();">
+                    <td><strong>${esc(d.name)}</strong></td>
+                    <td class="text-center">${d.headcount}</td>
+                    <td class="text-center">${d.evaluated}</td>
+                    <td class="text-center fw-700">${d.avg.toFixed(1)}%</td>
+                    <td class="text-center">
+                      <span class="badge badge-emerald">${d.top}</span>
+                      <span class="badge badge-blue">${d.core}</span>
+                      <span class="badge badge-rose">${d.bot}</span>
+                    </td>
+                    <td class="text-right">${fmtMMK(d.pool)}</td>
+                    <td class="text-right fw-700" style="color:var(--emerald);">${fmtMMK(d.earned)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="flex between mb-3 no-print">
+            <div class="fw-700">Employee Ranking &amp; Payout (${esc(deptLabel)})</div>
+            <div class="flex">
+              <input class="input" style="width:190px;" placeholder="Search name/position..." value="${esc(dashSearch)}" oninput="dashSearch=this.value;renderDashboard();" />
+              <select class="select" style="width:165px;" onchange="dashSort=this.value;renderDashboard();">
+                <option value="score_desc" ${dashSort==='score_desc'?'selected':''}>Score: High → Low</option>
+                <option value="score_asc" ${dashSort==='score_asc'?'selected':''}>Score: Low → High</option>
+                <option value="payout_desc" ${dashSort==='payout_desc'?'selected':''}>Payout: High → Low</option>
+                <option value="name_asc" ${dashSort==='name_asc'?'selected':''}>Name: A → Z</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Employee</th>
+                  <th>Department</th>
+                  <th class="text-center">Final Score %</th>
+                  <th class="text-center">Tier</th>
+                  <th class="text-right">100% Bonus</th>
+                  <th class="text-right">Earned Payout</th>
+                  <th class="text-center no-print">Matrix</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${displayRows.map((r, i) => `
+                  <tr>
+                    <td>${i + 1}</td>
+                    <td><strong>${esc(r.emp.name)}</strong><div class="small">${esc(r.emp.position)}</div></td>
+                    <td>${esc(getDeptName(r.emp.departmentId))}</td>
+                    <td class="text-center"><strong>${r.finalPct.toFixed(1)}%</strong><div class="small">${r.totalEarned.toFixed(1)} / ${r.totalMax}</div></td>
+                    <td class="text-center"><span class="badge ${r.tier==='Top 30%'?'badge-emerald':r.tier==='Core 50%'?'badge-blue':'badge-rose'}">${r.tier}</span></td>
+                    <td class="text-right">${fmtMMK(r.bonus100)}</td>
+                    <td class="text-right fw-700" style="color:var(--emerald);">${fmtMMK(r.earnedBonus)}</td>
+                    <td class="text-center no-print"><button type="button" class="btn btn-sm btn-outline" onclick="openMatrixModal('${r.emp.id}')">View</button></td>
+                  </tr>
+                `).join('') || '<tr><td colspan="8" class="text-center muted">No matching employees.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openMatrixModal(empId) {
+      const period = state.activePeriod;
+      const emp = state.employees.find(e => e.id === empId);
+      if (!emp) return;
+      const calc = calcEmployeeForPeriod(period, emp);
+      const evals = getEvaluators();
+      openModal(`${emp.name} — Evaluator Score Matrix (${period})`, `
+        <div class="flex between mb-3">
+          <div class="muted">${esc(getDeptName(emp.departmentId))} • ${esc(emp.position)}</div>
+          <div class="fw-700" style="color:var(--emerald);">Final: ${calc.finalPct.toFixed(1)}% • ${fmtMMK(calc.earnedBonus)}</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>KPI Item (Max)</th>
+                ${evals.map(ev => `<th class="text-center">${esc(ev.displayName)}</th>`).join('')}
+                <th class="text-right">Weighted</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${calc.breakdown.map(b => `
+                <tr>
+                  <td><strong>${esc(b.title)}</strong> <span class="small">(${b.maxMark})</span></td>
+                  ${evals.map(ev => {
+                    const d = b.evalDetails.find(x => x.evaluatorId === ev.evaluatorId);
+                    if (!d) return `<td class="text-center small">-</td>`;
+                    return `<td class="text-center">
+                      <div><strong>${d.score!==null?d.score:'-'}</strong> <span class="small">(${d.weight}%)</span></div>
+                      <div class="small" style="color:var(--emerald);">${d.weighted.toFixed(2)}</div>
+                      ${d.remark?`<div class="small">${esc(d.remark)}</div>`:''}
+                    </td>`;
+                  }).join('')}
+                  <td class="text-right fw-700" style="color:var(--emerald);">${b.earned.toFixed(2)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `, `<button type="button" class="btn btn-primary" onclick="closeModal()">Close</button>`);
+    }
+
+    function exportPeriodCSV(period, deptFilter) {
+      const ranked = computeRankedForPeriod(period, deptFilter || 'ALL');
+      const dLabel = (!deptFilter || deptFilter === 'ALL') ? 'All_Departments' : getDeptName(deptFilter).replace(/\s+/g,'_');
+      const lines = ['Rank,Period,Employee,Position,Department,Final Score %,Earned Marks,Max Marks,Tier,100% Bonus (MMK),Earned Payout (MMK)'];
+      ranked.forEach((r, i) => {
+        lines.push([
+          i + 1, `"${period}"`, `"${r.emp.name.replace(/"/g,'""')}"`, `"${r.emp.position.replace(/"/g,'""')}"`,
+          `"${getDeptName(r.emp.departmentId).replace(/"/g,'""')}"`,
+          r.finalPct.toFixed(2), r.totalEarned.toFixed(2), r.totalMax, r.tier,
+          Math.round(r.bonus100), Math.round(r.earnedBonus)
+        ].join(','));
+      });
+      downloadBlob('\uFEFF' + lines.join('\n'), `PowerLight_KPI_${period.replace(/\s+/g,'_')}_${dLabel}.csv`, 'text/csv;charset=utf-8;');
+      persistState('EXPORT_CSV', `Exported CSV for ${period} (${dLabel})`);
+      showToast('CSV Export ပြီးပါပြီ (Excel Burmese Ready)', 'success');
+    }
+
+    // =========================================================================
+    // 6. EVALUATOR SCORING VIEW (STRICT RBAC)
+    // =========================================================================
+    function renderScoring() {
+      const period = state.activePeriod;
+      const locked = isPeriodLocked(period);
+      const isAdmin = currentUser.role === 'ADMIN';
+      const evals = getEvaluators();
+      const targetEvalId = isAdmin ? (window._adminPreviewEvalId || evals[0]?.evaluatorId || '') : currentUser.evaluatorId;
+      if (isAdmin) window._adminPreviewEvalId = targetEvalId;
+
+      const assigned = [];
+      state.employees.forEach(emp => {
+        const items = getEmpCriteria(period, emp.id).filter(c => (Number((c.weights||{})[targetEvalId]) || 0) > 0);
+        if (items.length) assigned.push({ emp, items });
+      });
+
+      document.getElementById('view-scoring').innerHTML = `
+        ${locked ? `<div class="alert alert-amber"><span><strong>${esc(period)} is Locked (Read-Only):</strong> အမှတ်များကို ပြင်ဆင်၍ မရပါ။</span></div>` : ''}
+        <div class="card flex between">
+          <div>
+            <div class="fw-700" style="font-size:15px;">Scoring Sheet — ${esc(getEvaluatorLabel(targetEvalId))} (${esc(period)})</div>
+            <div class="muted">မိမိအား Assign လုပ်ထားသော (Weight &gt; 0%) ဝန်ထမ်းနှင့် KPI အချက်များကိုသာ ပြသထားပါသည်။</div>
+          </div>
+          <div class="flex">
+            ${isAdmin ? `<select class="select" style="width:170px;" onchange="window._adminPreviewEvalId=this.value;renderScoring();">
+              ${evals.map(ev => `<option value="${ev.evaluatorId}" ${ev.evaluatorId===targetEvalId?'selected':''}>${esc(ev.displayName)}</option>`).join('')}
+            </select>` : ''}
+            ${!locked ? `<button type="button" class="btn btn-emerald" onclick="saveAllScoring('${esc(targetEvalId)}')">Save All Scores</button>` : ''}
+          </div>
+        </div>
+        ${assigned.map(({ emp, items }) => `
+          <div class="card">
+            <div class="flex between mb-2">
+              <div><strong>${esc(emp.name)}</strong> <span class="badge badge-slate">${esc(getDeptName(emp.departmentId))}</span><div class="small">${esc(emp.position)}</div></div>
+              <span class="badge badge-indigo">${items.length} KPI Items</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>KPI Item</th><th class="text-center">Max</th><th class="text-center">Weight %</th><th class="text-center" style="width:120px;">Score</th><th class="text-center">Weighted</th><th>Remark</th></tr></thead>
+                <tbody>
+                  ${items.map(c => {
+                    const w = Number(c.weights[targetEvalId]) || 0;
+                    const entry = getScoreEntry(period, emp.id, c.id, targetEvalId);
+                    const sc = entry && entry.score !== undefined && entry.score !== null ? entry.score : '';
+                    const rm = entry ? (entry.remark || '') : '';
+                    const wt = sc !== '' ? (Number(sc) * w / 100).toFixed(2) : '-';
+                    return `
+                      <tr>
+                        <td><strong>${esc(c.title)}</strong></td>
+                        <td class="text-center">${c.maxMark}</td>
+                        <td class="text-center"><span class="badge badge-blue">${w}%</span></td>
+                        <td><input type="number" min="0" max="${c.maxMark}" step="0.5" class="input score-inp"
+                          data-emp="${emp.id}" data-kpi="${c.id}" data-max="${c.maxMark}" data-w="${w}"
+                          value="${esc(sc)}" ${locked?'disabled':''} oninput="onScoreInput(this)" /></td>
+                        <td class="text-center fw-700" style="color:var(--emerald);" id="wt_${emp.id}_${c.id}">${wt}</td>
+                        <td><input type="text" class="input remark-inp" data-emp="${emp.id}" data-kpi="${c.id}"
+                          value="${esc(rm)}" placeholder="Optional remark..." ${locked?'disabled':''} oninput="setSaveStatus('unsaved')" /></td>
+                      </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `).join('') || '<div class="card text-center muted">ဤလအတွက် Assign လုပ်ထားသော KPI အချက် မရှိသေးပါ။</div>'}
+      `;
+    }
+
+    function onScoreInput(el) {
+      const maxM = Number(el.dataset.max), w = Number(el.dataset.w);
+      const out = document.getElementById(`wt_${el.dataset.emp}_${el.dataset.kpi}`);
+      if (el.value !== '') {
+        let num = Number(el.value);
+        if (num < 0) { num = 0; el.value = 0; }
+        if (num > maxM) { num = maxM; el.value = maxM; }
+        if (out) out.textContent = (num * w / 100).toFixed(2);
+      } else if (out) out.textContent = '-';
+      setSaveStatus('unsaved');
+    }
+
+    function saveAllScoring(evalId) {
+      const period = state.activePeriod;
+      if (isPeriodLocked(period)) return;
+      const changes = [];
+      document.querySelectorAll('.score-inp').forEach(inp => {
+        const empId = inp.dataset.emp, kpiId = inp.dataset.kpi, maxM = Number(inp.dataset.max);
+        const rmInp = document.querySelector(`.remark-inp[data-emp="${empId}"][data-kpi="${kpiId}"]`);
+        const nextScore = inp.value.trim() === '' ? '' : Math.min(maxM, Math.max(0, Number(inp.value)));
+        const nextRemark = rmInp ? rmInp.value.trim() : '';
+        const prev = getScoreEntry(period, empId, kpiId, evalId);
+        const prevScore = prev && prev.score !== undefined ? prev.score : '';
+        if (String(prevScore) !== String(nextScore)) {
+          const emp = state.employees.find(e => e.id === empId);
+          changes.push(`${emp ? emp.name : empId} (${prevScore===''?'-':prevScore} -> ${nextScore===''?'-':nextScore})`);
+        }
+        setScoreEntry(period, empId, kpiId, evalId, nextScore, nextRemark);
+      });
+      persistState('SCORE_SAVE', `[${period}] ${getEvaluatorLabel(evalId)}: ${changes.join(', ') || 'Updated remarks'}`);
+      showToast('အမှတ်များကို သိမ်းဆည်းပြီးပါပြီ (Saved)', 'success');
+    }
+
+    // =========================================================================
+    // 7. MONTHLY HISTORY & COMPARISON (MONTH A vs MONTH B + DEPT FILTER)
+    // =========================================================================
+    function renderHistory() {
+      const periods = state.periods;
+      if (!histPeriodA || !periods.includes(histPeriodA)) histPeriodA = periods[0] || '';
+      if (!histPeriodB || !periods.includes(histPeriodB)) histPeriodB = periods[1] || periods[0] || '';
+
+      const rankedA = computeRankedForPeriod(histPeriodA, histDeptFilter);
+      const rankedB = computeRankedForPeriod(histPeriodB, histDeptFilter);
+      const avgA = rankedA.length ? rankedA.reduce((s, r) => s + r.finalPct, 0) / rankedA.length : 0;
+      const avgB = rankedB.length ? rankedB.reduce((s, r) => s + r.finalPct, 0) / rankedB.length : 0;
+      const deltaAvg = avgB - avgA;
+
+      const payA = rankedA.reduce((s, r) => s + r.earnedBonus, 0);
+      const payB = rankedB.reduce((s, r) => s + r.earnedBonus, 0);
+      const deltaPay = payB - payA;
+
+      const mapA = {}; rankedA.forEach(r => mapA[r.emp.id] = r);
+      const mapB = {}; rankedB.forEach(r => mapB[r.emp.id] = r);
+
+      const allA = computeRankedForPeriod(histPeriodA, 'ALL');
+      const allB = computeRankedForPeriod(histPeriodB, 'ALL');
+      const deptComp = state.departments.map(d => {
+        const la = allA.filter(r => r.emp.departmentId === d.id);
+        const lb = allB.filter(r => r.emp.departmentId === d.id);
+        const aa = la.length ? la.reduce((s, r) => s + r.finalPct, 0) / la.length : 0;
+        const ab = lb.length ? lb.reduce((s, r) => s + r.finalPct, 0) / lb.length : 0;
+        return { name: d.name, a: aa, b: ab, delta: ab - aa };
+      });
+
+      document.getElementById('view-history').innerHTML = `
+        <div class="card flex between">
+          <div>
+            <div class="fw-700" style="font-size:15px;">Month-over-Month Comparison</div>
+            <div class="muted">လတစ်လနှင့်တစ်လ KPI အချက်များ မတူသော်လည်း သီးခြားစီ နှိုင်းယှဉ်ပြသထားပါသည်။</div>
+          </div>
+          <div class="flex">
+            <select class="select" style="width:125px;" onchange="histPeriodA=this.value;renderHistory();">
+              ${periods.map(p => `<option value="${esc(p)}" ${histPeriodA===p?'selected':''}>${esc(p)}</option>`).join('')}
+            </select>
+            <span class="muted fw-700">vs</span>
+            <select class="select" style="width:125px;" onchange="histPeriodB=this.value;renderHistory();">
+              ${periods.map(p => `<option value="${esc(p)}" ${histPeriodB===p?'selected':''}>${esc(p)}</option>`).join('')}
+            </select>
+            <select class="select" style="width:170px;" onchange="histDeptFilter=this.value;renderHistory();">
+              <option value="ALL">All Departments</option>
+              ${state.departments.map(d => `<option value="${d.id}" ${histDeptFilter===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-4 mb-3">
+          <div class="stat-card">
+            <div class="stat-label">${esc(histPeriodA)} Avg %</div>
+            <div class="stat-value">${avgA.toFixed(1)}%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">${esc(histPeriodB)} Avg %</div>
+            <div class="stat-value">${avgB.toFixed(1)}%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Score Delta</div>
+            <div class="stat-value" style="color:${deltaAvg>=0?'var(--emerald)':'var(--rose)'};">${deltaAvg>=0?'+':''}${deltaAvg.toFixed(1)}%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Payout Delta (MMK)</div>
+            <div class="stat-value" style="font-size:17px;color:${deltaPay>=0?'var(--emerald)':'var(--rose)'};">${deltaPay>=0?'+':''}${fmtMMK(deltaPay)}</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="fw-700 mb-3">Department-by-Department Comparison (${esc(histPeriodA)} vs ${esc(histPeriodB)})</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Department</th><th class="text-center">${esc(histPeriodA)} %</th><th class="text-center">${esc(histPeriodB)} %</th><th class="text-center">Delta</th></tr></thead>
+              <tbody>
+                ${deptComp.map(dc => `
+                  <tr>
+                    <td><strong>${esc(dc.name)}</strong></td>
+                    <td class="text-center">${dc.a.toFixed(1)}%</td>
+                    <td class="text-center fw-700">${dc.b.toFixed(1)}%</td>
+                    <td class="text-center"><span class="badge ${dc.delta>0?'badge-emerald':dc.delta<0?'badge-rose':'badge-slate'}">${dc.delta>=0?'+':''}${dc.delta.toFixed(1)}%</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="fw-700 mb-3">Employee-by-Employee Comparison</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Employee</th><th>Department</th>
+                  <th class="text-center">${esc(histPeriodA)} %</th><th class="text-center">${esc(histPeriodB)} %</th>
+                  <th class="text-center">Score Delta</th><th class="text-right">Payout Delta</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rankedB.map(b => {
+                  const a = mapA[b.emp.id];
+                  const dPct = b.finalPct - (a ? a.finalPct : 0);
+                  const dPay = b.earnedBonus - (a ? a.earnedBonus : 0);
+                  return `
+                    <tr>
+                      <td><strong>${esc(b.emp.name)}</strong></td>
+                      <td>${esc(getDeptName(b.emp.departmentId))}</td>
+                      <td class="text-center">${a?a.finalPct.toFixed(1)+'%':'-'}</td>
+                      <td class="text-center fw-700">${b.finalPct.toFixed(1)}%</td>
+                      <td class="text-center"><span class="badge ${dPct>0?'badge-emerald':dPct<0?'badge-rose':'badge-slate'}">${dPct>=0?'+':''}${dPct.toFixed(1)}%</span></td>
+                      <td class="text-right fw-700" style="color:${dPay>=0?'var(--emerald)':'var(--rose)'};">${dPay>=0?'+':''}${fmtMMK(dPay)}</td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. AUDIT LOG
+    // =========================================================================
+    function renderAudit() {
+      const q = auditSearch.toLowerCase();
+      const logs = state.auditLog.filter(l => !q || l.username.toLowerCase().includes(q) || l.action.toLowerCase().includes(q) || l.details.toLowerCase().includes(q));
+      document.getElementById('view-audit').innerHTML = `
+        <div class="card">
+          <div class="flex between mb-3">
+            <div><div class="fw-700" style="font-size:15px;">Audit Log (လုပ်ဆောင်မှု မှတ်တမ်း)</div><div class="muted">Tracks logins, period changes, score edits, backups &amp; exports.</div></div>
+            <input class="input" style="width:220px;" placeholder="Filter logs..." value="${esc(auditSearch)}" oninput="auditSearch=this.value;renderAudit();" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Timestamp</th><th>Username</th><th>Action</th><th>Details</th></tr></thead>
+              <tbody>
+                ${logs.map(l => `<tr><td class="small" style="white-space:nowrap;">${esc(l.timestamp)}</td><td><strong>${esc(l.username)}</strong></td><td><span class="badge badge-slate">${esc(l.action)}</span></td><td>${esc(l.details)}</td></tr>`).join('') || '<tr><td colspan="4" class="text-center muted">No matching logs.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    // =========================================================================
+    // 9. ADMIN SETTINGS (6 TABS)
+    // =========================================================================
+    function renderAdmin() {
+      const tabs = [
+        { id: 'periods', label: '1. Periods' },
+        { id: 'departments', label: '2. Departments' },
+        { id: 'employees', label: '3. Employees & Bonus' },
+        { id: 'accounts', label: '4. Accounts / Roles' },
+        { id: 'criteria', label: '5. KPI Criteria & Weights' },
+        { id: 'backup', label: '6. Logo & Backup' }
+      ];
+      document.getElementById('view-admin').innerHTML = `
+        <div class="subtabs">${tabs.map(t => `<button type="button" class="subtab ${adminSubTab===t.id?'active':''}" onclick="adminSubTab='${t.id}';renderAdmin();">${t.label}</button>`).join('')}</div>
+        <div id="admin-sub-panel"></div>`;
+      if (adminSubTab === 'periods') renderAdminPeriods();
+      if (adminSubTab === 'departments') renderAdminDepartments();
+      if (adminSubTab === 'employees') renderAdminEmployees();
+      if (adminSubTab === 'accounts') renderAdminAccounts();
+      if (adminSubTab === 'criteria') renderAdminCriteria();
+      if (adminSubTab === 'backup') renderAdminBackup();
+    }
+
+    function renderAdminPeriods() {
+      document.getElementById('admin-sub-panel').innerHTML = `
+        <div class="card">
+          <div class="flex between mb-3"><div class="fw-700" style="font-size:15px;">Periods (လအလိုက်စီမံရန်)</div><button type="button" class="btn btn-primary" onclick="openNewPeriodModal()">+ New Month</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Period</th><th class="text-center">Active</th><th class="text-center">Status</th><th class="text-right">Actions</th></tr></thead><tbody>
+            ${state.periods.map(p => {
+              const lck = isPeriodLocked(p);
+              return `<tr><td><strong>${esc(p)}</strong></td><td class="text-center">${p===state.activePeriod?'<span class="badge badge-indigo">Active</span>':'-'}</td><td class="text-center"><span class="badge ${lck?'badge-rose':'badge-emerald'}">${lck?'Locked':'Open'}</span></td>
+              <td class="text-right">${p!==state.activePeriod?`<button type="button" class="btn btn-sm btn-primary" onclick="changeActivePeriod('${esc(p)}')">Set Active</button>`:''} <button type="button" class="btn btn-sm btn-outline" onclick="togglePeriodLock('${esc(p)}')">${lck?'Unlock':'Lock'}</button></td></tr>`;
+            }).join('')}
+          </tbody></table></div>
+        </div>`;
+    }
+    function togglePeriodLock(period) {
+      if (isPeriodLocked(period)) { state.lockedPeriods = state.lockedPeriods.filter(p => p !== period); persistState('PERIOD_UNLOCK', `Unlocked ${period}`); }
+      else { state.lockedPeriods.push(period); persistState('PERIOD_LOCK', `Locked ${period}`); }
+      renderApp();
+    }
+    function openNewPeriodModal() {
+      openModal('Create New Month', `
+        <div class="mb-3"><label class="label">Month Label (e.g. Nov 2026)</label><input id="np-name" class="input" placeholder="Nov 2026" /></div>
+        <div><label class="label">Copy KPI Criteria From</label><select id="np-copy" class="select"><option value="">-- Start blank --</option>${state.periods.map(p => `<option value="${esc(p)}" ${p===state.activePeriod?'selected':''}>${esc(p)}</option>`).join('')}</select></div>
+      `, `<button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button><button type="button" class="btn btn-primary" onclick="createNewPeriod()">Create</button>`);
+    }
+    function createNewPeriod() {
+      const name = document.getElementById('np-name').value.trim();
+      const copyFrom = document.getElementById('np-copy').value;
+      if (!name || state.periods.includes(name)) return;
+      state.periods.push(name); state.criteriaByPeriod[name] = {}; state.scoresByPeriod[name] = {};
+      if (copyFrom && state.criteriaByPeriod[copyFrom]) {
+        state.employees.forEach(emp => {
+          const src = state.criteriaByPeriod[copyFrom][emp.id] || [];
+          state.criteriaByPeriod[name][emp.id] = src.map((it, i) => ({ id: `${emp.id}_${uid('k')}_${i}`, title: it.title, maxMark: it.maxMark, weights: clone(it.weights || {}) }));
+        });
+      }
+      state.activePeriod = name;
+      persistState('PERIOD_CREATE', `Created ${name}${copyFrom?' (copied from '+copyFrom+')':''}`);
+      closeModal(); renderApp();
+      showToast(`${name} ဖန်တီးပြီးပါပြီ`, 'success');
+    }
+
+    function renderAdminDepartments() {
+      document.getElementById('admin-sub-panel').innerHTML = `
+        <div class="card">
+          <div class="flex between mb-3"><div class="fw-700" style="font-size:15px;">Departments (ဌာနများ)</div><button type="button" class="btn btn-primary" onclick="openDeptModal(null)">+ Add Department</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Name</th><th class="text-center">Headcount</th><th class="text-right">Actions</th></tr></thead><tbody>
+            ${state.departments.map(d => `<tr><td><strong>${esc(d.name)}</strong></td><td class="text-center">${state.employees.filter(e=>e.departmentId===d.id).length}</td><td class="text-right"><button type="button" class="btn btn-sm btn-outline" onclick="openDeptModal('${d.id}')">Edit</button> <button type="button" class="btn btn-sm btn-rose" onclick="deleteDept('${d.id}')">Delete</button></td></tr>`).join('')}
+          </tbody></table></div>
+        </div>`;
+    }
+    function openDeptModal(id) {
+      const d = id ? state.departments.find(x => x.id === id) : { name: '' };
+      openModal(id ? 'Edit Department (Auto-Cascade)' : 'Add Department', `<label class="label">Department Name</label><input id="dept-inp" class="input" value="${esc(d.name)}" />`, `<button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button><button type="button" class="btn btn-primary" onclick="saveDept(${id?`'${id}'`:'null'})">Save</button>`);
+    }
+    function saveDept(id) {
+      const name = document.getElementById('dept-inp').value.trim(); if (!name) return;
+      if (id) { const d = state.departments.find(x => x.id === id); if (d) d.name = name; persistState('DEPT_EDIT', name); }
+      else { state.departments.push({ id: uid('d'), name }); persistState('DEPT_ADD', name); }
+      closeModal(); renderAdminDepartments(); showToast('Department သိမ်းပြီးပါပြီ', 'success');
+    }
+    function deleteDept(id) {
+      state.departments = state.departments.filter(x => x.id !== id);
+      persistState('DEPT_DELETE', id); renderAdminDepartments();
+    }
+
+    function renderAdminEmployees() {
+      document.getElementById('admin-sub-panel').innerHTML = `
+        <div class="card">
+          <div class="flex between mb-3"><div class="fw-700" style="font-size:15px;">Employees &amp; 100% KPI Bonus (MMK)</div><button type="button" class="btn btn-primary" onclick="openEmpModal(null)">+ Add Employee</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Name</th><th>Position</th><th>Department</th><th class="text-right">100% Bonus</th><th class="text-right">Actions</th></tr></thead><tbody>
+            ${state.employees.map(e => `<tr><td><strong>${esc(e.name)}</strong></td><td>${esc(e.position)}</td><td>${esc(getDeptName(e.departmentId))}</td><td class="text-right fw-700">${fmtMMK(e.bonus100)}</td><td class="text-right"><button type="button" class="btn btn-sm btn-outline" onclick="openEmpModal('${e.id}')">Edit</button> <button type="button" class="btn btn-sm btn-rose" onclick="deleteEmp('${e.id}')">Delete</button></td></tr>`).join('')}
+          </tbody></table></div>
+        </div>`;
+    }
+    function openEmpModal(id) {
+      const e = id ? state.employees.find(x => x.id === id) : { name: '', position: '', departmentId: state.departments[0]?.id||'', bonus100: 400000 };
+      openModal(id ? 'Edit Employee' : 'Add Employee', `
+        <div class="grid grid-2">
+          <div><label class="label">Name</label><input id="emp-name" class="input" value="${esc(e.name)}" /></div>
+          <div><label class="label">Position</label><input id="emp-pos" class="input" value="${esc(e.position)}" /></div>
+          <div><label class="label">Department</label><select id="emp-dept" class="select">${state.departments.map(d => `<option value="${d.id}" ${e.departmentId===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}</select></div>
+          <div><label class="label">100% KPI Bonus (MMK)</label><input id="emp-bonus" type="number" class="input" value="${e.bonus100||0}" /></div>
+        </div>`, `<button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button><button type="button" class="btn btn-primary" onclick="saveEmp(${id?`'${id}'`:'null'})">Save</button>`);
+    }
+    function saveEmp(id) {
+      const name = document.getElementById('emp-name').value.trim(), position = document.getElementById('emp-pos').value.trim(),
+            departmentId = document.getElementById('emp-dept').value, bonus100 = Number(document.getElementById('emp-bonus').value) || 0;
+      if (!name) return;
+      if (id) { const e = state.employees.find(x => x.id === id); if (e) { e.name=name; e.position=position; e.departmentId=departmentId; e.bonus100=bonus100; } persistState('EMP_EDIT', name); }
+      else { state.employees.push({ id: uid('e'), name, position, departmentId, bonus100 }); persistState('EMP_ADD', name); }
+      closeModal(); renderAdminEmployees(); showToast('Employee သိမ်းပြီးပါပြီ', 'success');
+    }
+    function deleteEmp(id) { state.employees = state.employees.filter(x => x.id !== id); persistState('EMP_DELETE', id); renderAdminEmployees(); }
+
+    function renderAdminAccounts() {
+      document.getElementById('admin-sub-panel').innerHTML = `
+        <div class="card">
+          <div class="flex between mb-3"><div class="fw-700" style="font-size:15px;">Evaluators / Accounts</div><button type="button" class="btn btn-primary" onclick="openAccModal(null)">+ Add Account</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Username</th><th>Display Name</th><th class="text-center">Role</th><th class="text-center">Status</th><th class="text-right">Actions</th></tr></thead><tbody>
+            ${state.accounts.map(a => `<tr><td><code>${esc(a.username)}</code></td><td><strong>${esc(a.displayName)}</strong></td><td class="text-center"><span class="badge ${a.role==='ADMIN'?'badge-indigo':'badge-blue'}">${a.role}</span></td><td class="text-center"><span class="badge ${a.active?'badge-emerald':'badge-rose'}">${a.active?'Active':'Disabled'}</span></td><td class="text-right"><button type="button" class="btn btn-sm btn-outline" onclick="openAccModal('${a.id}')">Edit / Reset PW</button> ${a.id!=='a_admin'?`<button type="button" class="btn btn-sm btn-amber" onclick="toggleAccActive('${a.id}')">${a.active?'Disable':'Enable'}</button>`:''}</td></tr>`).join('')}
+          </tbody></table></div>
+        </div>`;
+    }
+    function openAccModal(id) {
+      const a = id ? state.accounts.find(x => x.id === id) : { username: '', displayName: '', role: 'EVALUATOR', active: true };
+      openModal(id ? 'Edit Account / Reset Password' : 'Add Account', `
+        <div class="grid grid-2">
+          <div><label class="label">Username</label><input id="ac-user" class="input" value="${esc(a.username)}" ${id==='a_admin'?'readonly':''} /></div>
+          <div><label class="label">Display Name</label><input id="ac-name" class="input" value="${esc(a.displayName)}" /></div>
+          <div><label class="label">Role</label><select id="ac-role" class="select" ${id==='a_admin'?'disabled':''}><option value="EVALUATOR" ${a.role==='EVALUATOR'?'selected':''}>EVALUATOR</option><option value="ADMIN" ${a.role==='ADMIN'?'selected':''}>ADMIN</option></select></div>
+          <div><label class="label">${id?'New Password (optional)':'Password'}</label><input id="ac-pass" type="password" class="input" placeholder="••••••" /></div>
+        </div>`, `<button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button><button type="button" class="btn btn-primary" onclick="saveAcc(${id?`'${id}'`:'null'})">Save</button>`);
+    }
+    function saveAcc(id) {
+      const username = document.getElementById('ac-user').value.trim().toLowerCase(), displayName = document.getElementById('ac-name').value.trim(),
+            role = document.getElementById('ac-role').value, pass = document.getElementById('ac-pass').value;
+      if (!username || !displayName) return;
+      if (id) {
+        const a = state.accounts.find(x => x.id === id);
+        if (a) { a.username=username; a.displayName=displayName; if(a.id!=='a_admin') a.role=role; if(a.role==='EVALUATOR'&&!a.evaluatorId) a.evaluatorId=uid('ev'); if(pass) a.passwordHash=hashPassword(pass); }
+        persistState('ACCOUNT_EDIT', username);
+      } else {
+        if (!pass) { showToast('Password ထည့်ပါ', 'error'); return; }
+        state.accounts.push({ id: uid('a'), username, displayName, role, evaluatorId: role==='EVALUATOR'?uid('ev'):null, passwordHash: hashPassword(pass), active: true });
+        persistState('ACCOUNT_ADD', username);
+      }
+      closeModal(); renderAdminAccounts(); showToast('Account သိမ်းပြီးပါပြီ', 'success');
+    }
+    function toggleAccActive(id) { const a = state.accounts.find(x => x.id === id); if (a) { a.active = !a.active; persistState('ACCOUNT_STATUS', a.username); renderAdminAccounts(); } }
+
+    function renderAdminCriteria() {
+      if (!selectedCritPeriod || !state.periods.includes(selectedCritPeriod)) selectedCritPeriod = state.activePeriod;
+      if (!selectedCritEmpId && state.employees.length) selectedCritEmpId = state.employees[0].id;
+      const list = getEmpCriteria(selectedCritPeriod, selectedCritEmpId);
+      const evals = getEvaluators();
+      const totalMax = list.reduce((s, c) => s + (Number(c.maxMark) || 0), 0);
+      document.getElementById('admin-sub-panel').innerHTML = `
+        <div class="alert alert-indigo"><span><strong>Period-Scoped KPIs:</strong> <strong>${esc(selectedCritPeriod)}</strong> အတွက် ပြင်ဆင်မှုသည် အခြားလများ၏ KPI အချက်များကို မထိခိုက်ပါ။</span></div>
+        <div class="card">
+          <div class="flex between mb-3">
+            <div class="flex">
+              <select class="select" style="width:130px;" onchange="selectedCritPeriod=this.value;renderAdminCriteria();">${state.periods.map(p => `<option value="${esc(p)}" ${selectedCritPeriod===p?'selected':''}>${esc(p)}</option>`).join('')}</select>
+              <select class="select" style="width:210px;" onchange="selectedCritEmpId=this.value;renderAdminCriteria();">${state.employees.map(e => `<option value="${e.id}" ${selectedCritEmpId===e.id?'selected':''}>${esc(e.name)}</option>`).join('')}</select>
+              <span class="badge ${totalMax===100?'badge-emerald':'badge-amber'}">Max Sum: ${totalMax}</span>
+            </div>
+            <div class="flex">
+              <button type="button" class="btn btn-outline btn-sm" onclick="copyCritFromPrevMonth()">Copy Prev Month</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openCritModal(null)">+ Add KPI Item</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>KPI Title</th><th class="text-center">Max</th><th>Weights</th><th class="text-center">Sum</th><th class="text-right">Actions</th></tr></thead><tbody>
+            ${list.map(c => {
+              const sum = evals.reduce((s, ev) => s + (Number((c.weights||{})[ev.evaluatorId]) || 0), 0);
+              return `<tr><td><strong>${esc(c.title)}</strong></td><td class="text-center">${c.maxMark}</td><td class="small">${evals.map(ev=>`${esc(ev.displayName)}: <strong>${(c.weights||{})[ev.evaluatorId]||0}%</strong>`).join(' • ')}</td><td class="text-center"><span class="badge ${sum===100?'badge-emerald':'badge-rose'}">${sum}%</span></td><td class="text-right"><button type="button" class="btn btn-sm btn-outline" onclick="openCritModal('${c.id}')">Edit</button> <button type="button" class="btn btn-sm btn-rose" onclick="deleteCrit('${c.id}')">Delete</button></td></tr>`;
+            }).join('') || '<tr><td colspan="5" class="text-center muted">No KPI items.</td></tr>'}
+          </tbody></table></div>
+        </div>`;
+    }
+    function openCritModal(kpiId) {
+      const list = getEmpCriteria(selectedCritPeriod, selectedCritEmpId);
+      const evals = getEvaluators();
+      const c = kpiId ? list.find(x => x.id === kpiId) : { title: '', maxMark: 10, weights: {} };
+      openModal(kpiId ? `Edit KPI (${selectedCritPeriod})` : `Add KPI (${selectedCritPeriod})`, `
+        <div class="mb-2"><label class="label">KPI Title</label><input id="cr-title" class="input" value="${esc(c.title)}" /></div>
+        <div class="mb-3"><label class="label">Max Mark</label><input id="cr-max" type="number" class="input" value="${c.maxMark}" /></div>
+        <div class="flex between mb-2"><span class="label" style="margin:0;">Evaluator Weights (%)</span><span id="cr-w-sum" class="badge badge-slate">Sum: 0%</span></div>
+        <div class="grid grid-2">${evals.map(ev => `<div><label class="small">${esc(ev.displayName)} (%)</label><input type="number" class="input cr-w-inp" data-ev="${ev.evaluatorId}" value="${(c.weights||{})[ev.evaluatorId]||0}" oninput="updateCritWeightSum()" /></div>`).join('')}</div>
+      `, `<button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button><button type="button" class="btn btn-primary" onclick="saveCrit(${kpiId?`'${kpiId}'`:'null'})">Save</button>`);
+      updateCritWeightSum();
+    }
+    function updateCritWeightSum() {
+      let s = 0; document.querySelectorAll('.cr-w-inp').forEach(i => s += Number(i.value) || 0);
+      const b = document.getElementById('cr-w-sum'); if (!b) return;
+      b.textContent = `Sum: ${s}%`; b.className = 'badge ' + (s === 100 ? 'badge-emerald' : 'badge-rose');
+    }
+    function saveCrit(kpiId) {
+      const title = document.getElementById('cr-title').value.trim(), maxMark = Number(document.getElementById('cr-max').value) || 10, weights = {};
+      document.querySelectorAll('.cr-w-inp').forEach(i => weights[i.dataset.ev] = Number(i.value) || 0);
+      if (!title) return;
+      const list = getEmpCriteria(selectedCritPeriod, selectedCritEmpId);
+      if (kpiId) { const c = list.find(x => x.id === kpiId); if (c) { c.title=title; c.maxMark=maxMark; c.weights=weights; } persistState('KPI_EDIT', title); }
+      else { list.push({ id: uid('k'), title, maxMark, weights }); persistState('KPI_ADD', title); }
+      closeModal(); renderAdminCriteria(); showToast('KPI Item သိမ်းပြီးပါပြီ', 'success');
+    }
+    function deleteCrit(kpiId) {
+      state.criteriaByPeriod[selectedCritPeriod][selectedCritEmpId] = getEmpCriteria(selectedCritPeriod, selectedCritEmpId).filter(x => x.id !== kpiId);
+      persistState('KPI_DELETE', kpiId); renderAdminCriteria();
+    }
+    function copyCritFromPrevMonth() {
+      const idx = state.periods.indexOf(selectedCritPeriod);
+      if (idx <= 0) { showToast('ယခင်လ မရှိပါ', 'warn'); return; }
+      const prev = state.periods[idx - 1];
+      const src = getEmpCriteria(prev, selectedCritEmpId);
+      state.criteriaByPeriod[selectedCritPeriod][selectedCritEmpId] = src.map((it, i) => ({ id: `${selectedCritEmpId}_${uid('k')}_${i}`, title: it.title, maxMark: it.maxMark, weights: clone(it.weights||{}) }));
+      persistState('KPI_COPY', `${prev} -> ${selectedCritPeriod}`); renderAdminCriteria(); showToast('ကူးယူပြီးပါပြီ', 'success');
+    }
+
+    function renderAdminBackup() {
+      document.getElementById('admin-sub-panel').innerHTML = `
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="fw-700 mb-3" style="font-size:15px;">Company Logo</div>
+            <div class="flex mb-3">
+              <div class="logo-box" style="width:54px;height:54px;">${state.companyLogo ? `<img src="${state.companyLogo}" alt="Logo" />` : DEFAULT_LOGO_SVG}</div>
+              <div><div class="fw-700">${esc(state.companyName)}</div><div class="small">Saved locally as Base64 data URL.</div></div>
+            </div>
+            <div class="flex">
+              <label class="btn btn-primary" style="cursor:pointer;">Upload Logo<input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" /></label>
+              ${state.companyLogo ? `<button type="button" class="btn btn-outline" onclick="state.companyLogo='';persistState('LOGO_REMOVE','');applyLogo();renderAdminBackup();">Remove</button>` : ''}
+            </div>
+          </div>
+          <div class="card">
+            <div class="fw-700 mb-3" style="font-size:15px;">Full JSON Backup &amp; Restore</div>
+            <div class="flex" style="flex-direction:column;align-items:stretch;">
+              <button type="button" class="btn btn-emerald" onclick="downloadBackupJSON()">Download Full JSON Backup</button>
+              <label class="btn btn-outline" style="cursor:pointer;">Restore JSON Backup<input type="file" accept=".json" class="hidden" onchange="restoreBackupJSON(event)" /></label>
+              <button type="button" class="btn btn-rose" onclick="if(confirm){state=createDefaultState();persistState('RESET','Demo reset');renderApp();showToast('Reset done','warn');}">Reset Demo Data</button>
+            </div>
+          </div>
+        </div>`;
+    }
+    function handleLogoUpload(e) {
+      const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => { state.companyLogo = ev.target.result; persistState('LOGO_UPLOAD', f.name); applyLogo(); renderAdminBackup(); showToast('Logo သိမ်းပြီးပါပြီ', 'success'); };
+      r.readAsDataURL(f);
+    }
+    function downloadBackupJSON() {
+      downloadBlob(JSON.stringify(state, null, 2), `PowerLight_KPI_Backup_${new Date().toISOString().slice(0,10)}.json`, 'application/json');
+      persistState('BACKUP_EXPORT', 'Downloaded full JSON backup'); showToast('Backup ထုတ်ပြီးပါပြီ', 'success');
+    }
+    function restoreBackupJSON(e) {
+      const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const p = JSON.parse(ev.target.result);
+          if (!p || !Array.isArray(p.accounts) || !p.criteriaByPeriod || !p.scoresByPeriod) throw new Error('Invalid');
+          state = p; persistState('BACKUP_RESTORE', f.name); renderApp(); showToast('Restore ပြီးပါပြီ', 'success');
+        } catch (err) { showToast('JSON ဖိုင်ပုံစံ မမှန်ပါ', 'error'); }
+      };
+      r.readAsText(f);
+    }
+
+    // =========================================================================
+    // 10. MODAL, DOWNLOAD & BOOTSTRAP
+    // =========================================================================
+    function openModal(title, body, foot) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = body || '';
+      document.getElementById('modal-foot').innerHTML = foot || '';
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+    function closeModal() { document.getElementById('modal-backdrop').classList.add('hidden'); }
+    function downloadBlob(content, filename, mime) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+      a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    }
+
+    state = loadState();
+    applyLogo();
+    setSaveStatus('saved');
+  </script>
+</body>
+</html>
